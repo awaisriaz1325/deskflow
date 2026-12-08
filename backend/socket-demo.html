@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>DeskFlow socket demo</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; }
+      input, button { padding: 0.4rem; margin: 0.2rem; }
+      pre { background: #f1f5f9; padding: 1rem; height: 60vh; overflow: auto; }
+    </style>
+  </head>
+  <body>
+    <h1>DeskFlow socket demo</h1>
+    <input id="email" value="agent1@acme.test" aria-label="Email" />
+    <input id="password" value="Password123!" aria-label="Password" />
+    <button id="connect">Log in and connect</button>
+    <input id="ticket" placeholder="Ticket id" aria-label="Ticket id" />
+    <button id="join">Join ticket room</button>
+    <button id="typing">Send typing</button>
+    <pre id="log"></pre>
+    <script>
+      const log = (label, data) => {
+        document.getElementById("log").textContent += `${new Date().toLocaleTimeString()}  ${label}  ${JSON.stringify(data)}\n`;
+      };
+      let socket;
+
+      document.getElementById("connect").onclick = async () => {
+        const response = await fetch("/api/v1/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email.value, password: password.value }),
+        });
+        const { accessToken, user } = await response.json();
+        log("logged in as", user);
+        socket = io({ auth: { token: accessToken } });
+        socket.on("connect", () => socket.emit("sync", (snapshot) => log("snapshot", { tickets: snapshot.tickets.total, agents: snapshot.agents })));
+        socket.on("connect_error", (error) => log("connect_error", error.message));
+        socket.on("disconnect", (reason) => log("disconnect", reason));
+        ["ticket:created", "ticket:updated", "comment:added", "ticket:typing", "presence:agents"].forEach((event) =>
+          socket.on(event, (data) => log(event, data)),
+        );
+      };
+
+      document.getElementById("join").onclick = () => socket.emit("ticket:join", ticket.value, (result) => log("join", result.ok));
+      document.getElementById("typing").onclick = () => socket.emit("ticket:typing", { ticketId: ticket.value, typing: true });
+    </script>
+  </body>
+</html>
