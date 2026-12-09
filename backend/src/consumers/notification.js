@@ -1,6 +1,6 @@
 import { config } from "../config.js";
 import { connectDb } from "../lib/db.js";
-import { DLQ, kafka, producer, sendRaw, TOPIC } from "../lib/kafka.js";
+import { DLQ, ensureTopics, kafka, producer, sendRaw, TOPIC } from "../lib/kafka.js";
 import { logger } from "../lib/logger.js";
 import { ProcessedEvent } from "../models/processedEvent.js";
 import { User } from "../models/user.js";
@@ -38,6 +38,7 @@ async function handle(event) {
 }
 
 await connectDb();
+await ensureTopics();
 const consumer = kafka.consumer({ groupId: "notification-service" });
 await consumer.connect();
 await producer.connect();

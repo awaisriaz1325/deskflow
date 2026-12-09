@@ -1,5 +1,5 @@
 import { connectDb } from "../lib/db.js";
-import { kafka, TOPIC } from "../lib/kafka.js";
+import { ensureTopics, kafka, TOPIC } from "../lib/kafka.js";
 import { logger } from "../lib/logger.js";
 import { AuditLog } from "../models/auditLog.js";
 
@@ -13,6 +13,7 @@ async function store(event) {
 }
 
 await connectDb();
+await ensureTopics();
 const consumer = kafka.consumer({ groupId: "audit-service" });
 await consumer.connect();
 await consumer.subscribe({ topic: TOPIC, fromBeginning: true });

@@ -24,17 +24,25 @@ producer.on(producer.events.DISCONNECT, () => {
 
 export const isKafkaUp = () => connected;
 
-export async function connectKafka() {
+export async function ensureTopics() {
+  const admin = kafka.admin();
+  await admin.connect();
   try {
-    const admin = kafka.admin();
-    await admin.connect();
     await admin.createTopics({
+      waitForLeaders: true,
       topics: [
         { topic: TOPIC, numPartitions: 3 },
         { topic: DLQ, numPartitions: 1 },
       ],
     });
+  } finally {
     await admin.disconnect();
+  }
+}
+
+export async function connectKafka() {
+  try {
+    await ensureTopics();
     await producer.connect();
   } catch (error) {
     logger.warn({ error: error.message }, "kafka unavailable, retrying in 5s");

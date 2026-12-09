@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import { pinoHttp } from "pino-http";
 import { config } from "./config.js";
@@ -29,7 +30,7 @@ app.use((req, res, next) => {
 });
 app.use(express.json({ limit: "100kb" }));
 
-app.get("/demo", (req, res) => res.sendFile(new URL("../socket-demo.html", import.meta.url).pathname));
+app.get("/demo", (req, res) => res.sendFile(fileURLToPath(new URL("../socket-demo.html", import.meta.url))));
 app.use("/health", health);
 app.use("/api/v1", api);
 app.use(notFoundRoute);
