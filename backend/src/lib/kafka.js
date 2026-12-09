@@ -15,12 +15,18 @@ export const kafka = new Kafka({
 
 export const producer = kafka.producer();
 let connected = false;
+let stopping = false;
 
 producer.on(producer.events.CONNECT, () => (connected = true));
 producer.on(producer.events.DISCONNECT, () => {
   connected = false;
-  setTimeout(connectKafka, 5000);
+  if (!stopping) setTimeout(connectKafka, 5000);
 });
+
+export async function disconnectKafka() {
+  stopping = true;
+  await producer.disconnect();
+}
 
 export const isKafkaUp = () => connected;
 

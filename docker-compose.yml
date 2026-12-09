@@ -34,6 +34,12 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
 
   api:
     <<: *backend
@@ -42,10 +48,14 @@ services:
   notification-service:
     <<: *backend
     command: ["node", "src/consumers/notification.js"]
+    depends_on: &consumerDeps
+      mongo: { condition: service_started }
+      kafka: { condition: service_healthy }
 
   audit-service:
     <<: *backend
     command: ["node", "src/consumers/audit.js"]
+    depends_on: *consumerDeps
 
 volumes:
   mongodata:

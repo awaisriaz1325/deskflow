@@ -82,5 +82,6 @@ Errors always look like `{ "error": { "code", "message", "details?" } }`.
 
 ## Status
 
-- Backend routes, validation, RBAC, rate limiting and Redis-down behaviour were checked locally without MongoDB. The full stack (MongoDB, Kafka, consumers, seed, tenant test, Newman, Playwright) has not yet been run end to end. Run the demonstrations above to verify it.
+- Backend (Assignment 3) verified end to end with Docker: all containers healthy, seed, tenant test (all 404), Newman (34 requests, 60 assertions, 0 failures), two-tenant socket demo, duplicate-event idempotency, FAIL_NOTIFY dead-letter, login 429 with Retry-After, and Redis stopped (200 + `degraded`).
+- Frontend (Assignment 4) against the real API and Playwright e2e not yet run.
 - Not deployed yet. The Vercel URL and backend URL still have to be added here.

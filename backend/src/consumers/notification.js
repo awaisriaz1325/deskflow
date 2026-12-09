@@ -1,4 +1,4 @@
-import { config } from "../config.js";
+﻿import { config } from "../config.js";
 import { connectDb } from "../lib/db.js";
 import { DLQ, ensureTopics, kafka, producer, sendRaw, TOPIC } from "../lib/kafka.js";
 import { logger } from "../lib/logger.js";
@@ -42,6 +42,6 @@ await ensureTopics();
 const consumer = kafka.consumer({ groupId: "notification-service" });
 await consumer.connect();
 await producer.connect();
-await consumer.subscribe({ topic: TOPIC });
+await consumer.subscribe({ topic: TOPIC, fromBeginning: true });
 await consumer.run({ eachMessage: ({ message }) => handle(JSON.parse(message.value.toString())) });
 logger.info("notification-service running");
