@@ -1,1 +1,89 @@
-<mxfile host="drawio"><diagram name="DeskFlow architecture"><mxGraphModel dx="1400" dy="700" grid="1" gridSize="10" page="1" pageWidth="1600" pageHeight="700"><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="client" value="Browser&#xa;(Next.js UI / Postman / socket demo)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="40" y="200" width="220" height="80" as="geometry"/></mxCell><mxCell id="next" value="Next.js 15 server&#xa;(Vercel: SSR, Server Actions,&#xa;API proxy, middleware)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="300" y="60" width="220" height="80" as="geometry"/></mxCell><mxCell id="api" value="Express 5 REST API&#xa;/api/v1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="600" y="140" width="220" height="80" as="geometry"/></mxCell><mxCell id="socket" value="Socket.IO 4.8 server&#xa;(same Node process)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="600" y="320" width="220" height="80" as="geometry"/></mxCell><mxCell id="mongo" value="MongoDB 7&#xa;(tickets, users, auditLogs)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="920" y="40" width="220" height="80" as="geometry"/></mxCell><mxCell id="redis" value="Redis 7&#xa;(cache + rate limit)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="920" y="200" width="220" height="80" as="geometry"/></mxCell><mxCell id="kafka" value="Kafka 3.9&#xa;topic ticket.events (3 partitions)&#xa;+ ticket.events.dlq" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e1d5e7;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="920" y="360" width="220" height="80" as="geometry"/></mxCell><mxCell id="notify" value="notification-service&#xa;(consumer group)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e1d5e7;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="1240" y="300" width="220" height="80" as="geometry"/></mxCell><mxCell id="audit" value="audit-service&#xa;(consumer group)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e1d5e7;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="1240" y="440" width="220" height="80" as="geometry"/></mxCell><mxCell id="e0" value="HTTPS (pages, Server Actions)" style="endArrow=classic;html=0;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="client" target="next"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e1" value="HTTP/JSON REST + Bearer JWT" style="endArrow=classic;html=0;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="next" target="api"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e2" value="HTTP/JSON REST (Postman)" style="endArrow=classic;html=0;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="client" target="api"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e3" value="WebSocket (Socket.IO, JWT handshake)" style="endArrow=classic;html=0;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="client" target="socket"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e4" value="MongoDB wire protocol (TCP 27017)" style="endArrow=classic;html=0;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="api" target="mongo"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e5" value="RESP (TCP 6379)" style="endArrow=classic;html=0;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="api" target="redis"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e6" value="Kafka protocol (TCP 9092) produce" style="endArrow=classic;html=0;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="api" target="kafka"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e7" value="MongoDB wire protocol" style="endArrow=classic;html=0;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="socket" target="mongo"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e8" value="Kafka protocol consume" style="endArrow=classic;html=0;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="kafka" target="notify"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e9" value="Kafka protocol consume" style="endArrow=classic;html=0;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="kafka" target="audit"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e10" value="Kafka protocol produce to DLQ" style="endArrow=classic;html=0;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="notify" target="kafka"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e11" value="MongoDB wire protocol (idempotency)" style="endArrow=classic;html=0;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="notify" target="mongo"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e12" value="MongoDB wire protocol (auditLogs)" style="endArrow=classic;html=0;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="audit" target="mongo"><mxGeometry relative="1" as="geometry"/></mxCell></root></mxGraphModel></diagram></mxfile>
+<mxfile host="drawio">
+  <diagram name="DeskFlow architecture">
+    <mxGraphModel dx="1400" dy="800" grid="1" gridSize="10" page="1" pageWidth="1820" pageHeight="840">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="DeskFlow – system architecture (every arrow is labelled with its protocol)" style="text;html=0;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="0" width="900" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="next" value="Next.js 15 server (Assignment 4)&#xa;SSR, Server Actions, API proxy" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="240" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="client" value="Client&#xa;Browser, Postman / curl,&#xa;socket demo page" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="300" width="240" height="100" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="group" value="api container (Node.js 22, one process)" style="rounded=1;whiteSpace=wrap;html=0;dashed=1;fillColor=#fafafa;strokeColor=#999999;verticalAlign=top;fontSize=12;fontStyle=2;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="520" y="140" width="360" height="480" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="Express 5 REST API  /api/v1&#xa;routes → controllers → services → models&#xa;JWT auth, RBAC, tenant plugin, zod" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="560" y="190" width="280" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="socket" value="Socket.IO 4.8 server&#xa;rooms tenant:&lt;id&gt;, ticket:&lt;id&gt;&#xa;presence, typing, sync ack" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="560" y="490" width="280" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="redis" value="Redis 7&#xa;cache (TTL 60 s) + login rate limit" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="60" width="240" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="mongo" value="MongoDB 7&#xa;tenants, users, tickets, comments,&#xa;sessions, processedEvents, auditLogs" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="300" width="240" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="kafka" value="Apache Kafka 3.9 (KRaft)&#xa;ticket.events (3 partitions)&#xa;ticket.events.dlq" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="580" width="240" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="notify" value="notification-service&#xa;(consumer group, own process)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="440" width="240" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="audit" value="audit-service&#xa;(consumer group, own process)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="700" width="240" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e1" value="HTTPS&#xa;(pages, Server Actions)" style="edgeStyle=none;html=0;endArrow=block;labelBackgroundColor=#ffffff;fontSize=11;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="client" target="next">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="HTTP/JSON + Bearer JWT" style="edgeStyle=none;html=0;endArrow=block;labelBackgroundColor=#ffffff;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.2;" edge="1" parent="1" source="next" target="api">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="0" y="-12" as="offset"/></mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="HTTP/JSON REST&#xa;(Postman / curl)" style="edgeStyle=none;html=0;endArrow=block;labelBackgroundColor=#ffffff;fontSize=11;exitX=1;exitY=0.25;entryX=0;entryY=0.8;" edge="1" parent="1" source="client" target="api">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="WebSocket (Socket.IO)&#xa;JWT in handshake" style="edgeStyle=none;html=0;endArrow=block;startArrow=block;labelBackgroundColor=#ffffff;fontSize=11;exitX=1;exitY=0.8;entryX=0;entryY=0.5;" edge="1" parent="1" source="client" target="socket">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="in-process function call&#xa;(emit to rooms after writes)" style="edgeStyle=none;html=0;endArrow=block;labelBackgroundColor=#fafafa;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="api" target="socket">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="RESP over TCP 6379" style="edgeStyle=orthogonalEdgeStyle;html=0;endArrow=block;labelBackgroundColor=#ffffff;fontSize=11;exitX=1;exitY=0.1;entryX=0;entryY=0.5;rounded=0;" edge="1" parent="1" source="group" target="redis">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="MongoDB wire&#xa;protocol (TCP 27017)" style="edgeStyle=none;html=0;endArrow=block;labelBackgroundColor=#ffffff;fontSize=11;exitX=1;exitY=0.4167;entryX=0;entryY=0.5;" edge="1" parent="1" source="group" target="mongo">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="Kafka protocol (TCP 9092)&#xa;produce, key = ticketId" style="edgeStyle=none;html=0;endArrow=block;labelBackgroundColor=#ffffff;fontSize=11;exitX=1;exitY=0.96;entryX=0;entryY=0.2;" edge="1" parent="1" source="group" target="kafka">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="0" y="26" as="offset"/></mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="Kafka protocol: consume&#xa;(group notification-service)" style="edgeStyle=none;html=0;endArrow=block;labelBackgroundColor=#ffffff;fontSize=11;exitX=1;exitY=0.2;entryX=0;entryY=0.65;" edge="1" parent="1" source="kafka" target="notify">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="0" y="-24" as="offset"/></mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="Kafka protocol: produce&#xa;to ticket.events.dlq" style="edgeStyle=none;html=0;endArrow=block;labelBackgroundColor=#ffffff;fontSize=11;exitX=0;exitY=0.95;entryX=1;entryY=0.5;" edge="1" parent="1" source="notify" target="kafka">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="0" y="24" as="offset"/></mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="Kafka protocol: consume&#xa;(group audit-service)" style="edgeStyle=none;html=0;endArrow=block;labelBackgroundColor=#ffffff;fontSize=11;exitX=1;exitY=0.85;entryX=0;entryY=0.5;" edge="1" parent="1" source="kafka" target="audit">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="0" y="22" as="offset"/></mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="MongoDB wire protocol&#xa;(processedEvents, users)" style="edgeStyle=orthogonalEdgeStyle;html=0;endArrow=block;labelBackgroundColor=#ffffff;fontSize=11;exitX=0.5;exitY=0;entryX=1;entryY=0.75;rounded=0;" edge="1" parent="1" source="notify" target="mongo">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e13" value="MongoDB wire protocol (auditLogs)" style="edgeStyle=orthogonalEdgeStyle;html=0;endArrow=block;labelBackgroundColor=#ffffff;fontSize=11;exitX=1;exitY=0.5;entryX=1;entryY=0.25;rounded=0;" edge="1" parent="1" source="audit" target="mongo">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1790" y="740"/><mxPoint x="1790" y="320"/></Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
