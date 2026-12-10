@@ -1,4 +1,4 @@
-﻿import { config } from "../config.js";
+import { config } from "../config.js";
 import { connectDb } from "../lib/db.js";
 import { DLQ, ensureTopics, kafka, producer, sendRaw, TOPIC } from "../lib/kafka.js";
 import { logger } from "../lib/logger.js";

@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -64,7 +64,7 @@
       const nextStatus = { open: "in_progress", in_progress: "resolved", resolved: "closed" };
       const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
       let lastActionAt = 0;
-      const sinceAction = () => (lastActionAt && Date.now() - lastActionAt < 5000 ? ` Â· ${Date.now() - lastActionAt} ms after click` : "");
+      const sinceAction = () => (lastActionAt && Date.now() - lastActionAt < 5000 ? ` · ${Date.now() - lastActionAt} ms after click` : "");
 
       async function pollHealth() {
         const box = document.getElementById("health");
@@ -155,9 +155,9 @@
           const data = await response.json().catch(() => null);
           const cache = response.headers.get("X-Cache");
           if (!response.ok) {
-            feed("error", `${method} ${path} â†’ ${response.status}`, `${esc(data?.error?.code)}: ${esc(data?.error?.message)}`);
+            feed("error", `${method} ${path} → ${response.status}`, `${esc(data?.error?.code)}: ${esc(data?.error?.message)}`);
           } else {
-            feed("http", `${method} ${path} â†’ ${response.status}`, cache ? `X-Cache: <strong>${cache}</strong>` : "ok");
+            feed("http", `${method} ${path} → ${response.status}`, cache ? `X-Cache: <strong>${cache}</strong>` : "ok");
           }
           return { ok: response.ok, data };
         }
@@ -185,14 +185,14 @@
             body: JSON.stringify({ email: $(".user").value, password: "Password123!" }),
           });
           const data = await response.json();
-          if (!response.ok) return feed("error", `login â†’ ${response.status}`, esc(data.error?.message));
+          if (!response.ok) return feed("error", `login → ${response.status}`, esc(data.error?.message));
 
           state.token = data.accessToken;
           state.user = data.user;
           const tenant = data.user.email.split("@")[1].split(".")[0];
           el.className = `panel ${tenant}`;
-          $(".who").textContent = `${data.user.name} Â· ${data.user.role} Â· ${tenant}`;
-          feed("http", "POST /auth/login â†’ 200", `JWT issued for ${esc(data.user.email)}`);
+          $(".who").textContent = `${data.user.name} · ${data.user.role} · ${tenant}`;
+          feed("http", "POST /auth/login → 200", `JWT issued for ${esc(data.user.email)}`);
 
           const socket = io({ auth: { token: state.token } });
           state.socket = socket;
@@ -202,7 +202,7 @@
             socket.emit("sync", (snapshot) => {
               state.tickets = new Map(snapshot.tickets.data.map((t) => [t._id, t]));
               renderTickets();
-              $(".agents").textContent = `Â· online agents: ${snapshot.agents.map((a) => a.name).join(", ") || "none"}`;
+              $(".agents").textContent = `· online agents: ${snapshot.agents.map((a) => a.name).join(", ") || "none"}`;
               feed("system", "sync (ack)", `fresh snapshot: ${snapshot.tickets.total} tickets, ${snapshot.agents.length} agent${snapshot.agents.length === 1 ? "" : "s"} online`);
               joinSelected("rejoined");
             });
@@ -217,15 +217,15 @@
           socket.on("ticket:updated", (t) => { upsert(t); feed("socket", "ticket:updated", `#${esc(t.number)} is now <strong>${esc(t.status)}</strong>`); });
           socket.on("comment:added", ({ ticketId, comment }) => {
             const t = state.tickets.get(ticketId);
-            feed("socket", "comment:added", `on #${esc(t?.number ?? "?")} by ${esc(comment.author?.name)}: â€œ${esc(comment.body)}â€`);
+            feed("socket", "comment:added", `on #${esc(t?.number ?? "?")} by ${esc(comment.author?.name)}: “${esc(comment.body)}”`);
           });
           socket.on("ticket:typing", ({ user }) => {
-            $(".typing").textContent = `${user.name} is typingâ€¦`;
+            $(".typing").textContent = `${user.name} is typing…`;
             clearTimeout(state.typingTimer);
             state.typingTimer = setTimeout(() => ($(".typing").textContent = ""), 2000);
           });
           socket.on("presence:agents", (agents) => {
-            $(".agents").textContent = `Â· online agents: ${agents.map((a) => a.name).join(", ") || "none"}`;
+            $(".agents").textContent = `· online agents: ${agents.map((a) => a.name).join(", ") || "none"}`;
           });
           setEnabled();
         };
