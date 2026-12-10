@@ -18,12 +18,39 @@
     <input id="ticket" placeholder="Ticket id" aria-label="Ticket id" />
     <button id="join">Join ticket room</button>
     <button id="typing">Send typing</button>
+    <br />
+    <input id="title" value="Printer is on fire" aria-label="New ticket title" />
+    <button id="create">Create ticket</button>
+    <button id="advance">Move ticket to next status</button>
     <pre id="log"></pre>
     <script>
       const log = (label, data) => {
         document.getElementById("log").textContent += `${new Date().toLocaleTimeString()}  ${label}  ${JSON.stringify(data)}\n`;
       };
       let socket;
+      let token;
+      const next = { open: "in_progress", in_progress: "resolved", resolved: "closed" };
+
+      const call = async (method, path, body) => {
+        const response = await fetch("/api/v1" + path, {
+          method,
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: body && JSON.stringify(body),
+        });
+        const data = await response.json();
+        log(`${method} ${path} -> ${response.status}`, data.error ?? { number: data.number, status: data.status });
+        return data;
+      };
+
+      document.getElementById("create").onclick = async () => {
+        const created = await call("POST", "/tickets", { title: title.value, description: "Created from the socket demo page", priority: "high" });
+        if (created._id) ticket.value = created._id;
+      };
+
+      document.getElementById("advance").onclick = async () => {
+        const current = await call("GET", `/tickets/${ticket.value}`);
+        if (next[current.status]) await call("PATCH", `/tickets/${ticket.value}`, { status: next[current.status] });
+      };
 
       document.getElementById("connect").onclick = async () => {
         const response = await fetch("/api/v1/auth/login", {
@@ -31,7 +58,9 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email: email.value, password: password.value }),
         });
-        const { accessToken, user } = await response.json();
+        const { accessToken, user, error } = await response.json();
+        if (error) return log("login failed", error);
+        token = accessToken;
         log("logged in as", user);
         socket = io({ auth: { token: accessToken } });
         socket.on("connect", () => socket.emit("sync", (snapshot) => log("snapshot", { tickets: snapshot.tickets.total, agents: snapshot.agents })));
