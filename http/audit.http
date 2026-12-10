@@ -1,0 +1,2 @@
+GET http://localhost:4000/api/v1/audit?page=1&limit=3
+Authorization: Bearer {{$dotenv ADMIN_TOKEN}}

@@ -1,0 +1,9 @@
+POST http://localhost:4000/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "company": "Initech",
+  "name": "Ina Owner",
+  "email": "owner@initech.test",
+  "password": "Password123!"
+}

@@ -1,0 +1,7 @@
+PATCH http://localhost:4000/api/v1/tickets/{{$dotenv OPEN_TICKET}}
+Authorization: Bearer {{$dotenv ADMIN_TOKEN}}
+Content-Type: application/json
+
+{
+  "priority": "high"
+}
