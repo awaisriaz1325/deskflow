@@ -1,5 +1,3 @@
-// Acceptance check for real-time events: run from the host with the stack up and seeded.
-// Connects an Acme customer, an Acme agent and a Globex agent, plus one socket with an invalid token.
 import { io } from "socket.io-client";
 
 const base = process.env.SOCKET_URL ?? "http://localhost:4000";
