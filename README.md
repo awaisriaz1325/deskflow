@@ -35,6 +35,7 @@ Every seeded user has the password `Password123!`:
 ```bash
 docker compose ps                                   # all containers running
 docker compose exec api npm run tenant-test         # tenant A cannot touch tenant B (404s)
+cd backend && npm install && npm run socket-check   # sockets: right users get events, Globex gets none
 docker compose logs -f notification-service         # "EMAIL SENT" lines
 docker compose exec api npm run duplicate           # same eventId twice -> one email, one "duplicate event skipped"
 npx newman run postman/deskflow.postman_collection.json
