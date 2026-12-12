@@ -22,6 +22,6 @@ test("customer logs in, creates a ticket and sees it in the list", async ({ page
 
 test("wrong password shows an inline error", async ({ page }) => {
   await login(page, "WrongPassword!");
-  await expect(page.getByRole("alert")).toHaveText("Email or password is incorrect");
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText("Email or password is incorrect");
   await expect(page).toHaveURL(/login/);
 });
