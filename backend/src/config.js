@@ -4,7 +4,7 @@ export const config = {
   redisUrl: process.env.REDIS_URL ?? "redis://localhost:6379",
   kafkaBrokers: (process.env.KAFKA_BROKERS ?? "localhost:9092").split(","),
   jwtSecret: process.env.JWT_SECRET,
-  clientOrigin: process.env.CLIENT_ORIGIN ?? "http://localhost:3000",
+  clientOrigins: (process.env.CLIENT_ORIGIN ?? "http://localhost:3000").split(",").map((origin) => origin.trim()),
   failNotify: process.env.FAIL_NOTIFY === "true",
 };
 

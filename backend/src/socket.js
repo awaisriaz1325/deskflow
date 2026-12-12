@@ -18,7 +18,7 @@ async function broadcastPresence(io, tenantId) {
 }
 
 export function createSocketServer(httpServer) {
-  const io = new Server(httpServer, { cors: { origin: config.clientOrigin } });
+  const io = new Server(httpServer, { cors: { origin: config.clientOrigins } });
   setIo(io);
 
   io.use((socket, next) => {
