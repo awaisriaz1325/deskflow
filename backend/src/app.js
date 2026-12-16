@@ -24,7 +24,7 @@ app.use((req, res, next) => {
   const origin = req.get("origin");
   if (origin && config.clientOrigins.includes(origin)) res.set("Access-Control-Allow-Origin", origin);
   res.set("Vary", "Origin");
-  res.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  res.set("Access-Control-Allow-Headers", "Content-Type, Authorization, ngrok-skip-browser-warning");
   res.set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
   res.set("Access-Control-Expose-Headers", "X-Cache, X-Request-Id, Retry-After");
   if (req.method === "OPTIONS") return res.sendStatus(204);

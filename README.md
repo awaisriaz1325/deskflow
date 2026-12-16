@@ -78,11 +78,16 @@ Errors always look like `{ "error": { "code", "message", "details?" } }`.
 
 ## Deployment
 
-- Frontend: import `frontend/` into Vercel, set `API_URL` and `NEXT_PUBLIC_SOCKET_URL` to your public backend.
-- Backend: `docker compose up -d --build` on any VM, or deploy `backend/` (Dockerfile) to Render/Railway with hosted MongoDB, Redis and Kafka.
+- Frontend (Vercel): https://deskflow-beta.vercel.app
+- Backend: the Docker Compose stack above, exposed over HTTPS with an ngrok static domain: https://neuter-green-barbecue.ngrok-free.dev (works while the host machine and Docker are running).
+
+```bash
+ngrok http --url=<your-static-domain> 4000
+```
+
+Vercel environment variables (Production): `API_URL=https://<backend>/api/v1` and `NEXT_PUBLIC_SOCKET_URL=https://<backend>`. On the backend, `CLIENT_ORIGIN` lists every allowed frontend origin, comma separated, for example `http://localhost:3000,https://deskflow-beta.vercel.app`.
 
 ## Status
 
 - Backend (Assignment 3) verified end to end with Docker: all containers healthy, seed, tenant test (all 404), Newman (34 requests, 60 assertions, 0 failures), two-tenant socket demo, duplicate-event idempotency, FAIL_NOTIFY dead-letter, login 429 with Retry-After, and Redis stopped (200 + `degraded`).
-- Frontend (Assignment 4) against the real API and Playwright e2e not yet run.
-- Not deployed yet. The Vercel URL and backend URL still have to be added here.
+- Frontend (Assignment 4): lint, type-check, 9 Jest tests, build and both Playwright tests pass; the deployed site passes the two-browser acceptance checks (live list and detail updates, optimistic rollback, 403 page).
