@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { backendFetch } from "@/lib/backend";
 import type { Plan } from "@/lib/types";
 
 export const revalidate = 120;
@@ -7,7 +8,7 @@ export const metadata: Metadata = { title: "Pricing" };
 
 async function getPlans(): Promise<Plan[]> {
   try {
-    const response = await fetch(`${process.env.API_URL ?? "http://localhost:4000/api/v1"}/plans`, { next: { revalidate: 120 } });
+    const response = await backendFetch(`${process.env.API_URL ?? "http://localhost:4000/api/v1"}/plans`, { next: { revalidate: 120 } });
     return response.ok ? response.json() : [];
   } catch {
     return [];

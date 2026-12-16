@@ -1,18 +1,21 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { backendFetch } from "@/lib/backend";
 import { storeTokens } from "@/lib/tokens";
 
 const apiUrl = process.env.API_URL ?? "http://localhost:4000/api/v1";
 
-async function refreshTokens(refreshToken: string) {
+type RefreshResult = { tokens: { accessToken: string; refreshToken: string } } | "invalid" | "unavailable";
+
+async function refreshTokens(refreshToken: string): Promise<RefreshResult> {
   try {
-    const response = await fetch(`${apiUrl}/auth/refresh`, {
+    const response = await backendFetch(`${apiUrl}/auth/refresh`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refreshToken }),
     });
-    return response.ok ? await response.json() : null;
+    return response.ok ? { tokens: await response.json() } : "invalid";
   } catch {
-    return null;
+    return "unavailable";
   }
 }
 
@@ -20,20 +23,21 @@ export async function middleware(request: NextRequest) {
   if (request.cookies.has("access")) return NextResponse.next();
 
   const refreshToken = request.cookies.get("refresh")?.value;
-  const tokens = refreshToken && (await refreshTokens(refreshToken));
-  if (tokens) {
-    request.cookies.set("access", tokens.accessToken);
-    request.cookies.set("refresh", tokens.refreshToken);
+  const result = refreshToken ? await refreshTokens(refreshToken) : "invalid";
+  if (typeof result === "object") {
+    request.cookies.set("access", result.tokens.accessToken);
+    request.cookies.set("refresh", result.tokens.refreshToken);
     const response = NextResponse.next({ request: { headers: request.headers } });
-    storeTokens(response.cookies, tokens);
+    storeTokens(response.cookies, result.tokens);
     return response;
   }
 
   if (request.nextUrl.pathname.startsWith("/api/")) {
-    return NextResponse.json({ error: { code: "UNAUTHENTICATED", message: "Please log in again" } }, { status: 401 });
+    const message = result === "unavailable" ? "The server did not respond, please try again" : "Please log in again";
+    return NextResponse.json({ error: { code: "UNAUTHENTICATED", message } }, { status: result === "unavailable" ? 503 : 401 });
   }
   const response = NextResponse.redirect(new URL("/login", request.url));
-  response.cookies.delete("refresh");
+  if (result === "invalid") response.cookies.delete("refresh");
   return response;
 }
 
