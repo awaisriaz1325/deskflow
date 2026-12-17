@@ -12,7 +12,7 @@ export function AppNav({ user }: { user: User }) {
         <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-200">
           {user.name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase()}
         </span>
-        <span>
+        <span className="hidden sm:inline">
           {user.name} · <span className="capitalize">{user.role}</span>
         </span>
       </span>
