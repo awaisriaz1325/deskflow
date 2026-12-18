@@ -79,10 +79,10 @@ Errors always look like `{ "error": { "code", "message", "details?" } }`.
 ## Deployment
 
 - Frontend (Vercel): https://deskflow-beta.vercel.app
-- Backend: the Docker Compose stack above, exposed over HTTPS with an ngrok static domain: https://neuter-green-barbecue.ngrok-free.dev (works while the host machine and Docker are running).
+- Backend: the Docker Compose stack above, exposed over HTTPS with Tailscale Funnel: https://deskflow.tail667cdf.ts.net (works while the host machine and Docker are running).
 
 ```bash
-ngrok http --url=<your-static-domain> 4000
+tailscale funnel --bg 4000
 ```
 
 Vercel environment variables (Production): `API_URL=https://<backend>/api/v1` and `NEXT_PUBLIC_SOCKET_URL=https://<backend>`. On the backend, `CLIENT_ORIGIN` lists every allowed frontend origin, comma separated, for example `http://localhost:3000,https://deskflow-beta.vercel.app`.
