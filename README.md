@@ -7,7 +7,7 @@ A multi-tenant support-ticket SaaS. Many companies (tenants) share one deploymen
 | `backend/` | Node 22 + Express 5 API, Socket.IO, MongoDB, Redis cache and rate limit, Kafka producer and two consumers (Assignment 3) |
 | `frontend/` | Next.js 15 App Router, React 19, TypeScript, Tailwind 4, TanStack Query 5 (Assignment 4) |
 | `postman/` | Postman collection with assertions, runnable with Newman |
-| `docs/` | Draw.io architecture diagram and the report draft |
+| `docs/` | Draw.io architecture diagram, the Lab 3 and Lab 4 assignment documents and their screenshots |
 
 ## Start everything (5 commands)
 
